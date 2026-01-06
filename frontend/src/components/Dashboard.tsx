@@ -6,6 +6,7 @@ import { useDashboardStore } from '../store/dashboardStore';
 import { 
   AgentWidget, 
   ChartWidget, 
+  DataTableWidget,
   MetricsWidget, 
   NewsWidget, 
   ConsensusWidget,
@@ -45,6 +46,8 @@ export function Dashboard() {
         return <AgentWidget widget={widget} />;
       case 'price-chart':
         return <ChartWidget widget={widget} />;
+      case 'data-table':
+        return <DataTableWidget widget={widget} />;
       case 'metrics':
         return <MetricsWidget widget={widget} />;
       case 'news-feed':
@@ -52,7 +55,7 @@ export function Dashboard() {
       case 'consensus':
         return <ConsensusWidget widget={widget} />;
       default:
-        return <div className="p-4 text-[var(--text-muted)]">Unknown widget type</div>;
+        return <div className="p-4 text-[var(--text-muted)]">Unknown widget type: {widget.type}</div>;
     }
   };
 

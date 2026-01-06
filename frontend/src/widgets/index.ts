@@ -1,6 +1,7 @@
 export { WidgetWrapper } from './WidgetWrapper';
 export { AgentWidget } from './AgentWidget';
 export { ChartWidget } from './ChartWidget';
+export { DataTableWidget } from './DataTableWidget';
 export { MetricsWidget } from './MetricsWidget';
 export { NewsWidget } from './NewsWidget';
 export { ConsensusWidget } from './ConsensusWidget';
