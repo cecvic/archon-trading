@@ -1,12 +1,21 @@
 import type { Layout } from 'react-grid-layout';
 
-export type WidgetType = 
+export type WidgetType =
   | 'agent-analysis'
   | 'price-chart'
   | 'data-table'
   | 'news-feed'
   | 'metrics'
-  | 'consensus';
+  | 'consensus'
+  | 'estimates'
+  | 'insider'
+  | 'institutional'
+  | 'earnings-calendar'
+  | 'short-interest'
+  | 'movers'
+  | 'options'
+  | 'economic-calendar'
+  | 'yield-curve';
 
 export interface WidgetParameter {
   name: string;

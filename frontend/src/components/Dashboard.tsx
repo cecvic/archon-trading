@@ -3,14 +3,23 @@ import GridLayout, { WidthProvider } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import { useDashboardStore } from '../store/dashboardStore';
-import { 
-  AgentWidget, 
-  ChartWidget, 
+import {
+  AgentWidget,
+  ChartWidget,
   DataTableWidget,
-  MetricsWidget, 
-  NewsWidget, 
+  MetricsWidget,
+  NewsWidget,
   ConsensusWidget,
-  widgetRegistry 
+  EstimatesWidget,
+  InsiderWidget,
+  InstitutionalWidget,
+  EarningsCalendarWidget,
+  ShortInterestWidget,
+  MoversWidget,
+  OptionsWidget,
+  EconomicCalendarWidget,
+  YieldCurveWidget,
+  widgetRegistry
 } from '../widgets';
 import type { WidgetData, WidgetType, WidgetLayout } from '../store/types';
 
@@ -54,6 +63,24 @@ export function Dashboard() {
         return <NewsWidget widget={widget} />;
       case 'consensus':
         return <ConsensusWidget widget={widget} />;
+      case 'estimates':
+        return <EstimatesWidget widget={widget} />;
+      case 'insider':
+        return <InsiderWidget widget={widget} />;
+      case 'institutional':
+        return <InstitutionalWidget widget={widget} />;
+      case 'earnings-calendar':
+        return <EarningsCalendarWidget widget={widget} />;
+      case 'short-interest':
+        return <ShortInterestWidget widget={widget} />;
+      case 'movers':
+        return <MoversWidget widget={widget} />;
+      case 'options':
+        return <OptionsWidget widget={widget} />;
+      case 'economic-calendar':
+        return <EconomicCalendarWidget widget={widget} />;
+      case 'yield-curve':
+        return <YieldCurveWidget widget={widget} />;
       default:
         return <div className="p-4 text-[var(--text-muted)]">Unknown widget type: {widget.type}</div>;
     }

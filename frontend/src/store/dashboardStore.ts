@@ -121,25 +121,89 @@ const getDefaultWidget = (type: WidgetType, title: string): Omit<WidgetData, 'id
   }
 };
 
-const getDefaultLayoutForType = (type: WidgetType, id: string, existingCount: number): WidgetLayout => {
-  const col = existingCount % 3;
-  const row = Math.floor(existingCount / 3);
-  
-  const sizes: Record<WidgetType, { w: number; h: number }> = {
-    'agent-analysis': { w: 1, h: 2 },
-    'price-chart': { w: 2, h: 2 },
-    'data-table': { w: 2, h: 2 },
-    'news-feed': { w: 1, h: 2 },
-    'metrics': { w: 1, h: 1 },
-    'consensus': { w: 3, h: 2 },
-  };
+const GRID_COLS = 3;
 
-  const size = sizes[type] || { w: 1, h: 1 };
+const widgetSizes: Record<WidgetType, { w: number; h: number }> = {
+  'agent-analysis': { w: 1, h: 2 },
+  'price-chart': { w: 2, h: 2 },
+  'data-table': { w: 1, h: 2 },
+  'news-feed': { w: 1, h: 2 },
+  'metrics': { w: 1, h: 1 },
+  'consensus': { w: 3, h: 2 },
+  'estimates': { w: 1, h: 2 },
+  'insider': { w: 2, h: 2 },
+  'institutional': { w: 2, h: 2 },
+  'earnings-calendar': { w: 2, h: 2 },
+  'short-interest': { w: 1, h: 2 },
+  'movers': { w: 1, h: 2 },
+  'options': { w: 2, h: 2 },
+  'economic-calendar': { w: 2, h: 2 },
+  'yield-curve': { w: 2, h: 2 },
+};
+
+const findNextAvailablePosition = (
+  existingLayouts: WidgetLayout[],
+  width: number,
+  height: number
+): { x: number; y: number } => {
+  if (existingLayouts.length === 0) {
+    return { x: 0, y: 0 };
+  }
+
+  // Build a grid map of occupied cells
+  const maxY = Math.max(...existingLayouts.map(l => l.y + l.h), 0);
+  const gridHeight = maxY + height + 10; // Extra buffer for new widget
+  const grid: boolean[][] = Array.from({ length: gridHeight }, () =>
+    Array(GRID_COLS).fill(false)
+  );
+
+  // Mark occupied cells
+  for (const layout of existingLayouts) {
+    for (let row = layout.y; row < layout.y + layout.h; row++) {
+      for (let col = layout.x; col < layout.x + layout.w; col++) {
+        if (row < gridHeight && col < GRID_COLS) {
+          grid[row][col] = true;
+        }
+      }
+    }
+  }
+
+  // Find first position where widget fits (scan row by row, left to right)
+  for (let y = 0; y < gridHeight; y++) {
+    for (let x = 0; x <= GRID_COLS - width; x++) {
+      let fits = true;
+
+      // Check if all required cells are free
+      for (let dy = 0; dy < height && fits; dy++) {
+        for (let dx = 0; dx < width && fits; dx++) {
+          if (y + dy >= gridHeight || grid[y + dy][x + dx]) {
+            fits = false;
+          }
+        }
+      }
+
+      if (fits) {
+        return { x, y };
+      }
+    }
+  }
+
+  // Fallback: place at bottom
+  return { x: 0, y: maxY };
+};
+
+const getDefaultLayoutForType = (
+  type: WidgetType,
+  id: string,
+  existingLayouts: WidgetLayout[]
+): WidgetLayout => {
+  const size = widgetSizes[type] || { w: 1, h: 1 };
+  const position = findNextAvailablePosition(existingLayouts, size.w, size.h);
 
   return {
     i: id,
-    x: col * size.w,
-    y: row * 2,
+    x: position.x,
+    y: position.y,
     w: size.w,
     h: size.h,
     minW: 1,
@@ -159,8 +223,8 @@ export const useDashboardStore = create<DashboardState & DashboardActions>((set,
       id,
       ...getDefaultWidget(type, title),
     };
-    
-    const layout = getDefaultLayoutForType(type, id, Object.keys(get().widgets).length);
+
+    const layout = getDefaultLayoutForType(type, id, get().layouts);
 
     set((state) => ({
       widgets: { ...state.widgets, [id]: widget },
@@ -172,9 +236,9 @@ export const useDashboardStore = create<DashboardState & DashboardActions>((set,
 
   addWidgetFromArtifact: (artifact) => {
     const id = uuid();
-    const widgetType: WidgetType = artifact.type === 'table' ? 'data-table' : 
+    const widgetType: WidgetType = artifact.type === 'table' ? 'data-table' :
                                     artifact.type === 'chart' ? 'price-chart' : 'data-table';
-    
+
     const widget: WidgetData = {
       id,
       type: widgetType,
@@ -189,7 +253,7 @@ export const useDashboardStore = create<DashboardState & DashboardActions>((set,
       lastUpdated: new Date().toISOString(),
     };
 
-    const layout = getDefaultLayoutForType(widgetType, id, Object.keys(get().widgets).length);
+    const layout = getDefaultLayoutForType(widgetType, id, get().layouts);
 
     set((state) => ({
       widgets: { ...state.widgets, [id]: widget },

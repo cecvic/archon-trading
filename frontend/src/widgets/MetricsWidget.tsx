@@ -27,19 +27,13 @@ export function MetricsWidget({ widget }: MetricsWidgetProps) {
     updateWidgetError(widget.id, null);
 
     try {
-      const mockMetrics: MetricData[] = [
-        { label: 'Market Cap', value: '2.89T', prefix: '$' },
-        { label: 'P/E Ratio', value: 65.4 },
-        { label: 'EPS', value: 2.87, prefix: '$', change: 12.5 },
-        { label: 'Dividend Yield', value: 0.03, suffix: '%' },
-        { label: 'Beta', value: 1.67 },
-        { label: '52W High', value: 195.50, prefix: '$' },
-        { label: '52W Low', value: 108.13, prefix: '$' },
-        { label: 'Avg Volume', value: '186M' },
-      ];
-      
-      setMetrics(mockMetrics);
-      updateWidgetData(widget.id, mockMetrics);
+      const res = await fetch(`http://localhost:8000/api/v1/metrics/${ticker}`);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch metrics: ${res.status}`);
+      }
+      const data: MetricData[] = await res.json();
+      setMetrics(data);
+      updateWidgetData(widget.id, data);
     } catch (err) {
       updateWidgetError(widget.id, err instanceof Error ? err.message : 'Failed to fetch');
     } finally {

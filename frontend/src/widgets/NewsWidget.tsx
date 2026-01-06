@@ -34,39 +34,13 @@ export function NewsWidget({ widget }: NewsWidgetProps) {
     updateWidgetError(widget.id, null);
 
     try {
-      const mockNews: NewsItem[] = [
-        {
-          id: '1',
-          title: `${ticker} Reports Strong Q4 Earnings, Beats Expectations`,
-          source: 'Reuters',
-          timestamp: new Date(Date.now() - 3600000).toISOString(),
-          sentiment: 'positive',
-        },
-        {
-          id: '2',
-          title: `Analysts Upgrade ${ticker} Price Target Amid AI Boom`,
-          source: 'Bloomberg',
-          timestamp: new Date(Date.now() - 7200000).toISOString(),
-          sentiment: 'positive',
-        },
-        {
-          id: '3',
-          title: `${ticker} Faces Regulatory Scrutiny in EU Markets`,
-          source: 'Financial Times',
-          timestamp: new Date(Date.now() - 10800000).toISOString(),
-          sentiment: 'negative',
-        },
-        {
-          id: '4',
-          title: `Market Watch: ${ticker} Trading Sideways Ahead of Fed Decision`,
-          source: 'CNBC',
-          timestamp: new Date(Date.now() - 14400000).toISOString(),
-          sentiment: 'neutral',
-        },
-      ];
-      
-      setNews(mockNews);
-      updateWidgetData(widget.id, mockNews);
+      const res = await fetch(`http://localhost:8000/api/v1/news/${ticker}?limit=10`);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch news: ${res.status}`);
+      }
+      const data: NewsItem[] = await res.json();
+      setNews(data);
+      updateWidgetData(widget.id, data);
     } catch (err) {
       updateWidgetError(widget.id, err instanceof Error ? err.message : 'Failed to fetch');
     } finally {

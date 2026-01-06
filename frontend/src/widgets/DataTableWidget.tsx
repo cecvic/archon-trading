@@ -27,18 +27,13 @@ export function DataTableWidget({ widget }: DataTableWidgetProps) {
     try {
       const res = await fetch(`http://localhost:8000/api/v1/financials/${ticker}`);
       if (!res.ok) {
-        const mockData = generateMockFinancialData(ticker);
-        setTableData(mockData);
-        updateWidgetData(widget.id, mockData);
-        return;
+        throw new Error(`Failed to fetch financials: ${res.status}`);
       }
       const data = await res.json();
       setTableData(data);
       updateWidgetData(widget.id, data);
-    } catch {
-      const mockData = generateMockFinancialData(ticker);
-      setTableData(mockData);
-      updateWidgetData(widget.id, mockData);
+    } catch (err) {
+      updateWidgetError(widget.id, err instanceof Error ? err.message : 'Failed to fetch');
     } finally {
       updateWidgetLoading(widget.id, false);
     }
@@ -112,17 +107,4 @@ function formatValue(value: string | number): string {
   return String(value);
 }
 
-function generateMockFinancialData(_ticker: string): FinancialData[] {
-  return [
-    { metric: 'Market Cap', value: 2850000000000, change: '+2.3%' },
-    { metric: 'Revenue (TTM)', value: 96300000000, change: '+122%' },
-    { metric: 'Net Income (TTM)', value: 42200000000, change: '+581%' },
-    { metric: 'EPS (TTM)', value: '16.95', change: '+586%' },
-    { metric: 'P/E Ratio', value: '68.5', change: '-12%' },
-    { metric: 'P/S Ratio', value: '29.6', change: '-8%' },
-    { metric: 'Gross Margin', value: '75.3%', change: '+8.2%' },
-    { metric: 'Operating Margin', value: '54.1%', change: '+17%' },
-    { metric: 'ROE', value: '91.2%', change: '+45%' },
-    { metric: 'Debt/Equity', value: '0.41', change: '-15%' },
-  ];
-}
+
