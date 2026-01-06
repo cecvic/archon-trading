@@ -1,7 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { 
   AnalysisState, 
-  AgentName, 
   AgentAnalysis, 
   SentinelAnalysis, 
   ConsensusResult,
@@ -32,45 +31,31 @@ function transformResponse(response: AnalyzeResponse): {
   consensus: ConsensusResult;
   agents: AnalysisState['agents'];
 } {
-  const agentNames: AgentName[] = ['oracle', 'quant', 'pulse', 'sentinel'];
   const overallStance = response.stance as Stance;
   
-  // Transform agent stances to AgentAnalysis format
-  const agents: AnalysisState['agents'] = {
-    oracle: null,
-    quant: null,
-    pulse: null,
-    sentinel: null,
-  };
-
-  // Find dissenting agents (those with different stance from consensus)
   const dissenting: ConsensusResult['dissenting_agents'] = [];
 
-  // Process oracle, quant, pulse from agent_stances
-  for (const name of ['oracle', 'quant', 'pulse'] as AgentName[]) {
+  const processAgentStance = (name: 'oracle' | 'quant' | 'pulse'): AgentAnalysis | null => {
     const stanceData = response.agent_stances[name];
-    if (stanceData) {
-      const analysis: AgentAnalysis = {
-        agent_name: name,
+    if (!stanceData) return null;
+    
+    if (stanceData.stance !== overallStance) {
+      dissenting.push({
+        agent: name,
         stance: stanceData.stance as Stance,
         confidence: stanceData.confidence,
-        reasoning: stanceData.reasoning,
-        key_factors: stanceData.key_factors || [],
-      };
-      agents[name] = analysis;
-
-      // Check if dissenting
-      if (stanceData.stance !== overallStance) {
-        dissenting.push({
-          agent: name,
-          stance: stanceData.stance as Stance,
-          confidence: stanceData.confidence,
-        });
-      }
+      });
     }
-  }
 
-  // Build sentinel from risk fields (sentinel is not in agent_stances)
+    return {
+      agent_name: name,
+      stance: stanceData.stance as Stance,
+      confidence: stanceData.confidence,
+      reasoning: stanceData.reasoning,
+      key_factors: stanceData.key_factors || [],
+    };
+  };
+
   const sentinelStance: Stance = response.risk_approved ? 'bullish' : 'bearish';
   const sentinelAnalysis: SentinelAnalysis = {
     agent_name: 'sentinel',
@@ -88,7 +73,13 @@ function transformResponse(response: AnalyzeResponse): {
     risk_reward_ratio: 2.0,
     warnings: response.risk_approved ? [] : ['Risk assessment failed'],
   };
-  agents.sentinel = sentinelAnalysis;
+
+  const agents: AnalysisState['agents'] = {
+    oracle: processAgentStance('oracle'),
+    quant: processAgentStance('quant'),
+    pulse: processAgentStance('pulse'),
+    sentinel: sentinelAnalysis,
+  };
 
   const consensus: ConsensusResult = {
     symbol: response.symbol,
