@@ -173,6 +173,66 @@ async def health_check():
     return {"status": "healthy", "service": "archon"}
 
 
+@router.get("/price/{symbol}")
+async def get_price_history(symbol: str, period: str = "1M"):
+    try:
+        from openbb import obb
+
+        period_map = {
+            "1D": 1,
+            "1W": 7,
+            "1M": 30,
+            "3M": 90,
+            "6M": 180,
+            "1Y": 365,
+        }
+        days = period_map.get(period, 30)
+
+        from datetime import datetime, timedelta
+
+        end_date = datetime.now()
+        start_date = end_date - timedelta(days=days)
+
+        result = obb.equity.price.historical(
+            symbol=symbol.upper(),
+            start_date=start_date.strftime("%Y-%m-%d"),
+            end_date=end_date.strftime("%Y-%m-%d"),
+            provider="yfinance",
+        )
+
+        df = result.to_dataframe()
+
+        if df.empty:
+            raise HTTPException(status_code=404, detail=f"No price data found for {symbol}")
+
+        df = df.reset_index()
+
+        price_data = []
+        for _, row in df.iterrows():
+            date_val = row.get("date", row.get("Date", row.name))
+            if hasattr(date_val, "strftime"):
+                date_str = date_val.strftime("%Y-%m-%d")
+            else:
+                date_str = str(date_val)[:10]
+
+            price_data.append(
+                {
+                    "date": date_str,
+                    "close": float(row.get("close", row.get("Close", 0))),
+                    "high": float(row.get("high", row.get("High", 0))),
+                    "low": float(row.get("low", row.get("Low", 0))),
+                    "volume": int(row.get("volume", row.get("Volume", 0))),
+                }
+            )
+
+        return JSONResponse(content=price_data)
+
+    except ImportError:
+        raise HTTPException(status_code=503, detail="OpenBB not available")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 AGENT_METADATA = {
     "name": "Archon",
     "description": "Glass-Box Trading Intelligence Platform with multi-agent analysis",
