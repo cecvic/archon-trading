@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/* CSS Variables - OpenBB-inspired theme */
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f7f7f9;
+  --bg-tertiary: #efeff2;
+  --bg-accent: rgb(0, 136, 204, 0.3);
+  
+  --text-primary: #151518;
+  --text-primary-inverse: #ffffff;
+  --text-secondary: #2c2c32;
+  --text-tertiary: #6f6d80;
+  --text-muted: rgba(21, 21, 24, 0.35);
+  --text-accent: #007acc;
+  
+  --border-color: rgba(215, 215, 222, 1);
+  --border-outline: #c6c6cc;
+  --border-accent: #c6c6cc;
+  
+  --button-primary-bg: rgba(0, 136, 204, 1);
+  --button-primary-text: #ffffff;
+  --button-secondary-bg: #f3f3f6;
+  --button-neutral-bg: #e3e5e9;
+  
+  --tooltip-background: rgba(255, 255, 255, 0.97);
+  --tooltip-border: rgba(0, 0, 0, 0.2);
+}
+
+.dark {
+  --bg-primary: #212124;
+  --bg-secondary: rgba(21, 21, 24, 1);
+  --bg-tertiary: rgba(31, 30, 35, 1);
+  --bg-accent: rgb(0, 136, 204, 0.3);
+  
+  --text-primary: #ffffff;
+  --text-primary-inverse: #151518;
+  --text-secondary: #EBEBED;
+  --text-tertiary: #9793b0;
+  --text-muted: rgba(138, 138, 144, 1);
+  --text-accent: rgb(51, 187, 255);
+  
+  --border-color: rgba(70, 70, 79, 1);
+  --border-outline: rgba(70, 70, 79, 0.5);
+  --border-accent: rgba(70, 70, 79, 0.799);
+  
+  --button-primary-bg: #e2e2e2;
+  --button-primary-text: rgb(21, 21, 21, 1);
+  --button-secondary-bg: rgba(54, 54, 63, 1);
+  --button-neutral-bg: rgb(0, 136, 204, 1);
+  
+  --tooltip-background: rgba(42, 42, 49, 1);
+  --tooltip-border: rgba(255, 255, 255, 0.2);
+}
+
+/* Base styles */
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.2s, color 0.2s;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Scrollbar styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* Glass morphism effect */
+.glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark .glass {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Agent card glow effects */
+.agent-glow-oracle {
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.15);
+}
+
+.agent-glow-quant {
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+}
+
+.agent-glow-pulse {
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
+}
+
+.agent-glow-sentinel {
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
+}
+
+/* Confidence bar animation */
+@keyframes fillBar {
+  from { width: 0; }
+  to { width: var(--confidence); }
+}
+
+.confidence-bar {
+  animation: fillBar 0.8s ease-out forwards;
+}
+
+/* Thinking animation for streaming */
+.thinking-dots::after {
+  content: '';
+  animation: dots 1.5s steps(4, end) infinite;
+}
+
+@keyframes dots {
+  0%, 20% { content: ''; }
+  40% { content: '.'; }
+  60% { content: '..'; }
+  80%, 100% { content: '...'; }
+}
+
+/* Card hover effects */
+.card-hover {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.dark .card-hover:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Pulse animation for active states */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(0, 136, 204, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(0, 136, 204, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(0, 136, 204, 0);
+  }
+}
+
+.pulse-ring {
+  animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+}
